@@ -21,10 +21,10 @@ export default function Footer() {
               </span>
             </Link>
             <p className="text-body-secondary small mb-3">
-              Percentora delivers fast, accurate percentage, discount, growth, and ratio calculators with clear step-by-step formulas and real-world examples.
+              Percentora delivers fast, accurate percentage, discount, growth, and ratio calculators with clear detailed formulas and practical examples.
             </p>
             <p className="text-body-secondary small mb-0">
-              100% browser-computed precision. No sign-ups required.
+              100% instant browser precision. No signups required.
             </p>
           </div>
 
