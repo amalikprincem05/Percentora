@@ -92,6 +92,9 @@ h1, h2, h3, h4, h5, h6, .btn, .form-control, .form-select, .navbar-brand {
   border: 1px dashed var(--border-color);
   border-radius: 0.75rem;
   font-weight: 500;
+  overflow-x: auto;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .adsense-slot {
@@ -124,4 +127,12 @@ h1, h2, h3, h4, h5, h6, .btn, .form-control, .form-select, .navbar-brand {
   background-color: var(--brand-primary-dark);
   border-color: var(--brand-primary-dark);
   color: #ffffff;
+}
+
+/* Prevent long numbers from overflowing result cards */
+.result-number {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.25;
+  max-width: 100%;
 }

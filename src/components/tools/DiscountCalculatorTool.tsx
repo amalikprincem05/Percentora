@@ -3,6 +3,17 @@
 import { useState } from 'react';
 import { calcDiscount, formatNumber } from '@/lib/calculators';
 
+function parseStrictNumber(raw: string, defaultOnEmpty?: number): number | null {
+  const trimmed = raw.trim();
+  if (trimmed === '') {
+    return defaultOnEmpty !== undefined ? defaultOnEmpty : null;
+  }
+  if (trimmed === '-' || trimmed === '.' || trimmed === '-.') {
+    return Number.NaN;
+  }
+  return Number(trimmed);
+}
+
 export default function DiscountCalculatorTool() {
   const [price, setPrice] = useState<string>('120');
   const [discount, setDiscount] = useState<string>('25');
@@ -13,12 +24,20 @@ export default function DiscountCalculatorTool() {
   let res = null;
   let error = '';
 
-  const p = parseFloat(price);
-  const d1 = parseFloat(discount || '0');
-  const d2 = parseFloat(extraDiscount || '0');
-  const t = parseFloat(tax || '0');
+  const p = parseStrictNumber(price);
+  const d1 = parseStrictNumber(discount, 0);
+  const d2 = parseStrictNumber(extraDiscount, 0);
+  const t = parseStrictNumber(tax, 0);
 
-  if (price.trim() !== '' && !Number.isNaN(p) && !Number.isNaN(d1) && !Number.isNaN(d2) && !Number.isNaN(t)) {
+  if (price.trim() !== '' && Number.isNaN(p)) {
+    error = 'Please enter a valid number for Original Price.';
+  } else if (Number.isNaN(d1)) {
+    error = 'Please enter a valid number for Primary Discount.';
+  } else if (Number.isNaN(d2)) {
+    error = 'Please enter a valid number for Extra Stacked Discount.';
+  } else if (Number.isNaN(t)) {
+    error = 'Please enter a valid number for Sales Tax.';
+  } else if (p !== null && d1 !== null && d2 !== null && t !== null) {
     try {
       res = calcDiscount(p, d1, d2, t);
     } catch (e: unknown) {
@@ -34,13 +53,17 @@ export default function DiscountCalculatorTool() {
     setCopied(false);
   };
 
-  const handleCopy = () => {
+  const handleCopy = async () => {
     if (!res) return;
-    navigator.clipboard.writeText(
-      `Final Price: $${formatNumber(res.finalPrice, 2)} | Total Savings: $${formatNumber(res.totalSavings, 2)}`
-    );
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    try {
+      await navigator.clipboard.writeText(
+        `Final Price: $${formatNumber(res.finalPrice, 2)} | Total Savings: $${formatNumber(res.totalSavings, 2)}`
+      );
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
   };
 
   return (
@@ -103,7 +126,7 @@ export default function DiscountCalculatorTool() {
         <button type="button" onClick={handleReset} className="btn btn-outline-secondary">
           <i className="bi bi-arrow-counterclockwise me-1" /> Reset
         </button>
-        {res && (
+        {res && !error && (
           <button type="button" onClick={handleCopy} className="btn btn-outline-primary">
             <i className={`bi ${copied ? 'bi-check2' : 'bi-clipboard'} me-1`} />
             {copied ? 'Copied!' : 'Copy Summary'}
@@ -124,9 +147,11 @@ export default function DiscountCalculatorTool() {
             <div className="col-sm-6">
               <div className="result-highlight-box p-4 h-100">
                 <div className="small text-uppercase fw-semibold text-body-secondary mb-1">Final Price</div>
-                <div className="display-6 fw-bold text-primary">${formatNumber(res.finalPrice, 2)}</div>
+                <div className="display-6 fw-bold text-primary result-number">
+                  ${formatNumber(res.finalPrice, 2)}
+                </div>
                 {res.taxAmount > 0 && (
-                  <div className="small text-body-secondary mt-1">
+                  <div className="small text-body-secondary mt-1 result-number">
                     Includes ${formatNumber(res.taxAmount, 2)} sales tax
                   </div>
                 )}
@@ -135,9 +160,11 @@ export default function DiscountCalculatorTool() {
             <div className="col-sm-6">
               <div className="result-highlight-box p-4 h-100" style={{ borderLeftColor: '#16a34a' }}>
                 <div className="small text-uppercase fw-semibold text-body-secondary mb-1">You Save</div>
-                <div className="display-6 fw-bold text-success">${formatNumber(res.totalSavings, 2)}</div>
+                <div className="display-6 fw-bold text-success result-number">
+                  ${formatNumber(res.totalSavings, 2)}
+                </div>
                 <div className="small text-body-secondary mt-1">
-                  Effective total discount: {res.effectiveDiscountPercent}%
+                  Effective total discount: {formatNumber(res.effectiveDiscountPercent, 2)}%
                 </div>
               </div>
             </div>
@@ -149,7 +176,7 @@ export default function DiscountCalculatorTool() {
           </div>
 
           <h6 className="fw-semibold mb-2">Step-by-Step Breakdown</h6>
-          <ol className="mb-0 ps-3 text-body-secondary small d-flex flex-column gap-1">
+          <ol className="mb-0 ps-3 text-body-secondary small d-flex flex-column gap-1 result-number">
             {res.steps.map((s, i) => (
               <li key={i}>{s}</li>
             ))}

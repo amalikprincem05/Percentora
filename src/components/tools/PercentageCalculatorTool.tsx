@@ -8,6 +8,14 @@ import {
   CalculationResult,
 } from '@/lib/calculators';
 
+function parseStrictNumber(raw: string): number | null {
+  const trimmed = raw.trim();
+  if (trimmed === '' || trimmed === '-' || trimmed === '.' || trimmed === '-.') {
+    return null;
+  }
+  return Number(trimmed);
+}
+
 export default function PercentageCalculatorTool() {
   const [mode, setMode] = useState<'percentOf' | 'whatPercent' | 'wholeFrom'>('percentOf');
   const [valA, setValA] = useState<string>('25');
@@ -17,10 +25,14 @@ export default function PercentageCalculatorTool() {
   let result: CalculationResult | null = null;
   let error = '';
 
-  const numA = parseFloat(valA);
-  const numB = parseFloat(valB);
+  const numA = parseStrictNumber(valA);
+  const numB = parseStrictNumber(valB);
 
-  if (valA.trim() !== '' && valB.trim() !== '' && !Number.isNaN(numA) && !Number.isNaN(numB)) {
+  if (valA.trim() !== '' && Number.isNaN(numA)) {
+    error = 'Please enter a valid number for the first field.';
+  } else if (valB.trim() !== '' && Number.isNaN(numB)) {
+    error = 'Please enter a valid number for the second field.';
+  } else if (numA !== null && numB !== null) {
     try {
       if (mode === 'percentOf') result = calcPercentOf(numA, numB);
       else if (mode === 'whatPercent') result = calcWhatPercent(numA, numB);
@@ -36,11 +48,15 @@ export default function PercentageCalculatorTool() {
     setCopied(false);
   };
 
-  const handleCopy = () => {
+  const handleCopy = async () => {
     if (!result) return;
-    navigator.clipboard.writeText(result.formatted);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    try {
+      await navigator.clipboard.writeText(result.formatted);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
   };
 
   return (
@@ -107,7 +123,7 @@ export default function PercentageCalculatorTool() {
         <button type="button" onClick={handleReset} className="btn btn-outline-secondary">
           <i className="bi bi-arrow-counterclockwise me-1" /> Reset
         </button>
-        {result && (
+        {result && !error && (
           <button type="button" onClick={handleCopy} className="btn btn-outline-primary">
             <i className={`bi ${copied ? 'bi-check2' : 'bi-clipboard'} me-1`} />
             {copied ? 'Copied!' : 'Copy Result'}
@@ -126,7 +142,7 @@ export default function PercentageCalculatorTool() {
         <div className="mt-4">
           <div className="result-highlight-box p-4 mb-3">
             <div className="small text-uppercase fw-semibold text-body-secondary mb-1">Calculated Answer</div>
-            <div className="display-6 fw-bold text-primary">{result.formatted}</div>
+            <div className="display-6 fw-bold text-primary result-number">{result.formatted}</div>
           </div>
 
           <div className="formula-box p-3 mb-3 small">
@@ -136,7 +152,7 @@ export default function PercentageCalculatorTool() {
 
           <div className="mt-3">
             <h6 className="fw-semibold mb-2">Step-by-Step Breakdown</h6>
-            <ol className="mb-0 ps-3 text-body-secondary small d-flex flex-column gap-1">
+            <ol className="mb-0 ps-3 text-body-secondary small d-flex flex-column gap-1 result-number">
               {result.steps.map((step, i) => (
                 <li key={i}>{step}</li>
               ))}

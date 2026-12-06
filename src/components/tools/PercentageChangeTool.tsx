@@ -7,6 +7,14 @@ import {
   formatNumber,
 } from '@/lib/calculators';
 
+function parseStrictNumber(raw: string): number | null {
+  const trimmed = raw.trim();
+  if (trimmed === '' || trimmed === '-' || trimmed === '.' || trimmed === '-.') {
+    return null;
+  }
+  return Number(trimmed);
+}
+
 export default function PercentageChangeTool() {
   const [tab, setTab] = useState<'compare' | 'apply'>('compare');
   const [initialVal, setInitialVal] = useState<string>('120');
@@ -22,9 +30,14 @@ export default function PercentageChangeTool() {
   let error = '';
 
   if (tab === 'compare') {
-    const a = parseFloat(initialVal);
-    const b = parseFloat(finalVal);
-    if (initialVal.trim() !== '' && finalVal.trim() !== '' && !Number.isNaN(a) && !Number.isNaN(b)) {
+    const a = parseStrictNumber(initialVal);
+    const b = parseStrictNumber(finalVal);
+
+    if (initialVal.trim() !== '' && Number.isNaN(a)) {
+      error = 'Please enter a valid number for Initial Value.';
+    } else if (finalVal.trim() !== '' && Number.isNaN(b)) {
+      error = 'Please enter a valid number for Final Value.';
+    } else if (a !== null && b !== null) {
       try {
         compareRes = calcPercentageChange(a, b);
       } catch (e: unknown) {
@@ -32,9 +45,14 @@ export default function PercentageChangeTool() {
       }
     }
   } else {
-    const base = parseFloat(baseVal);
-    const pct = parseFloat(changePercent);
-    if (baseVal.trim() !== '' && changePercent.trim() !== '' && !Number.isNaN(base) && !Number.isNaN(pct)) {
+    const base = parseStrictNumber(baseVal);
+    const pct = parseStrictNumber(changePercent);
+
+    if (baseVal.trim() !== '' && Number.isNaN(base)) {
+      error = 'Please enter a valid number for Starting Value.';
+    } else if (changePercent.trim() !== '' && Number.isNaN(pct)) {
+      error = 'Please enter a valid number for Percentage.';
+    } else if (base !== null && pct !== null) {
       try {
         applyRes = calcApplyPercentageChange(base, pct, directionMode);
       } catch (e: unknown) {
@@ -51,10 +69,14 @@ export default function PercentageChangeTool() {
     setCopied(false);
   };
 
-  const handleCopy = (text: string) => {
-    navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleCopy = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
   };
 
   return (
@@ -141,7 +163,7 @@ export default function PercentageChangeTool() {
         <button type="button" onClick={handleReset} className="btn btn-outline-secondary">
           <i className="bi bi-arrow-counterclockwise me-1" /> Reset
         </button>
-        {(compareRes || applyRes) && (
+        {(compareRes || applyRes) && !error && (
           <button
             type="button"
             onClick={() =>
@@ -170,17 +192,23 @@ export default function PercentageChangeTool() {
         <div className="mt-4">
           <div className="result-highlight-box p-4 mb-3">
             <div className="small text-uppercase fw-semibold text-body-secondary mb-1">
-              Percentage {compareRes.direction === 'decrease' ? 'Decrease' : 'Increase'}
+              {compareRes.direction === 'no-change'
+                ? 'Percentage Change'
+                : `Percentage ${compareRes.direction === 'decrease' ? 'Decrease' : 'Increase'}`}
             </div>
             <div
-              className={`display-6 fw-bold ${
-                compareRes.direction === 'decrease' ? 'text-danger' : 'text-success'
+              className={`display-6 fw-bold result-number ${
+                compareRes.direction === 'decrease'
+                  ? 'text-danger'
+                  : compareRes.direction === 'no-change'
+                  ? 'text-primary'
+                  : 'text-success'
               }`}
             >
               {compareRes.percentageChange > 0 ? '+' : ''}
               {formatNumber(compareRes.percentageChange, 2)}%
             </div>
-            <div className="small text-body-secondary mt-1">
+            <div className="small text-body-secondary mt-1 result-number">
               Absolute difference: {compareRes.difference > 0 ? '+' : ''}
               {formatNumber(compareRes.difference, 4)}
             </div>
@@ -192,7 +220,7 @@ export default function PercentageChangeTool() {
           </div>
 
           <h6 className="fw-semibold mb-2">Step-by-Step Breakdown</h6>
-          <ol className="mb-0 ps-3 text-body-secondary small d-flex flex-column gap-1">
+          <ol className="mb-0 ps-3 text-body-secondary small d-flex flex-column gap-1 result-number">
             {compareRes.steps.map((s, i) => (
               <li key={i}>{s}</li>
             ))}
@@ -204,8 +232,10 @@ export default function PercentageChangeTool() {
         <div className="mt-4">
           <div className="result-highlight-box p-4 mb-3">
             <div className="small text-uppercase fw-semibold text-body-secondary mb-1">Final Adjusted Value</div>
-            <div className="display-6 fw-bold text-primary">{formatNumber(applyRes.finalValue, 4)}</div>
-            <div className="small text-body-secondary mt-1">
+            <div className="display-6 fw-bold text-primary result-number">
+              {formatNumber(applyRes.finalValue, 4)}
+            </div>
+            <div className="small text-body-secondary mt-1 result-number">
               Change amount: {directionMode === 'increase' ? '+' : '−'}
               {formatNumber(applyRes.deltaAmount, 4)}
             </div>
@@ -217,7 +247,7 @@ export default function PercentageChangeTool() {
           </div>
 
           <h6 className="fw-semibold mb-2">Step-by-Step Breakdown</h6>
-          <ol className="mb-0 ps-3 text-body-secondary small d-flex flex-column gap-1">
+          <ol className="mb-0 ps-3 text-body-secondary small d-flex flex-column gap-1 result-number">
             {applyRes.steps.map((s, i) => (
               <li key={i}>{s}</li>
             ))}

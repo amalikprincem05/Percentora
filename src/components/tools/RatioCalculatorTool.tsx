@@ -3,6 +3,15 @@
 import { useState } from 'react';
 import { simplifyRatio, solveProportion, formatNumber } from '@/lib/calculators';
 
+function parseStrictNumber(raw: string): number | null {
+  const trimmed = raw.trim();
+  if (trimmed === '' || trimmed === '-' || trimmed === '.' || trimmed === '-.') {
+    return null;
+  }
+  const num = Number(trimmed);
+  return num;
+}
+
 export default function RatioCalculatorTool() {
   const [mode, setMode] = useState<'simplify' | 'proportion'>('simplify');
 
@@ -22,9 +31,14 @@ export default function RatioCalculatorTool() {
   let error = '';
 
   if (mode === 'simplify') {
-    const a = parseFloat(ratioA);
-    const b = parseFloat(ratioB);
-    if (ratioA.trim() !== '' && ratioB.trim() !== '' && !Number.isNaN(a) && !Number.isNaN(b)) {
+    const a = parseStrictNumber(ratioA);
+    const b = parseStrictNumber(ratioB);
+
+    if (ratioA.trim() !== '' && Number.isNaN(a)) {
+      error = 'Please enter a valid number for Value A.';
+    } else if (ratioB.trim() !== '' && Number.isNaN(b)) {
+      error = 'Please enter a valid number for Value B.';
+    } else if (a !== null && b !== null) {
       try {
         simplifyRes = simplifyRatio(a, b);
       } catch (e: unknown) {
@@ -32,17 +46,28 @@ export default function RatioCalculatorTool() {
       }
     }
   } else {
-    const parseNullable = (s: string) => (s.trim() === '' ? null : parseFloat(s));
-    const a = parseNullable(propA);
-    const b = parseNullable(propB);
-    const c = parseNullable(propC);
-    const d = parseNullable(propD);
-    const allNumbersValid = [a, b, c, d].every((v) => v === null || !Number.isNaN(v));
-    if (allNumbersValid) {
-      try {
-        proportionRes = solveProportion(a, b, c, d);
-      } catch (e: unknown) {
-        error = e instanceof Error ? e.message : 'Invalid proportion input.';
+    const a = parseStrictNumber(propA);
+    const b = parseStrictNumber(propB);
+    const c = parseStrictNumber(propC);
+    const d = parseStrictNumber(propD);
+
+    const invalidEntry = [
+      { raw: propA, val: a, label: 'A' },
+      { raw: propB, val: b, label: 'B' },
+      { raw: propC, val: c, label: 'C' },
+      { raw: propD, val: d, label: 'D' },
+    ].find((item) => item.raw.trim() !== '' && Number.isNaN(item.val));
+
+    if (invalidEntry) {
+      error = `Please enter a valid number for field ${invalidEntry.label}.`;
+    } else {
+      const filledCount = [a, b, c, d].filter((v) => v !== null).length;
+      if (filledCount >= 3) {
+        try {
+          proportionRes = solveProportion(a, b, c, d);
+        } catch (e: unknown) {
+          error = e instanceof Error ? e.message : 'Invalid proportion input.';
+        }
       }
     }
   }
@@ -57,10 +82,14 @@ export default function RatioCalculatorTool() {
     setCopied(false);
   };
 
-  const handleCopy = (text: string) => {
-    navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleCopy = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
   };
 
   return (
@@ -169,13 +198,13 @@ export default function RatioCalculatorTool() {
         <button type="button" onClick={handleReset} className="btn btn-outline-secondary">
           <i className="bi bi-arrow-counterclockwise me-1" /> Reset
         </button>
-        {(simplifyRes || proportionRes) && (
+        {(simplifyRes || proportionRes) && !error && (
           <button
             type="button"
             onClick={() =>
               handleCopy(
                 simplifyRes
-                  ? `${simplifyRes.simplifiedA} : ${simplifyRes.simplifiedB}`
+                  ? `${formatNumber(simplifyRes.simplifiedA, 4)} : ${formatNumber(simplifyRes.simplifiedB, 4)}`
                   : `${proportionRes!.missingField} = ${formatNumber(proportionRes!.solvedValue, 4)}`
               )
             }
@@ -198,11 +227,11 @@ export default function RatioCalculatorTool() {
         <div className="mt-4">
           <div className="result-highlight-box p-4 mb-3">
             <div className="small text-uppercase fw-semibold text-body-secondary mb-1">Simplified Ratio</div>
-            <div className="display-6 fw-bold text-primary">
-              {simplifyRes.simplifiedA} : {simplifyRes.simplifiedB}
+            <div className="display-6 fw-bold text-primary result-number">
+              {formatNumber(simplifyRes.simplifiedA, 4)} : {formatNumber(simplifyRes.simplifiedB, 4)}
             </div>
             <div className="small text-body-secondary mt-1">
-              Percentage split: {simplifyRes.percentA}% vs {simplifyRes.percentB}%
+              Percentage split: {formatNumber(simplifyRes.percentA, 2)}% vs {formatNumber(simplifyRes.percentB, 2)}%
             </div>
           </div>
 
@@ -212,7 +241,7 @@ export default function RatioCalculatorTool() {
           </div>
 
           <h6 className="fw-semibold mb-2">Step-by-Step Breakdown</h6>
-          <ol className="mb-0 ps-3 text-body-secondary small d-flex flex-column gap-1">
+          <ol className="mb-0 ps-3 text-body-secondary small d-flex flex-column gap-1 result-number">
             {simplifyRes.steps.map((s, i) => (
               <li key={i}>{s}</li>
             ))}
@@ -226,7 +255,7 @@ export default function RatioCalculatorTool() {
             <div className="small text-uppercase fw-semibold text-body-secondary mb-1">
               Solved Missing Value ({proportionRes.missingField})
             </div>
-            <div className="display-6 fw-bold text-primary">
+            <div className="display-6 fw-bold text-primary result-number">
               {proportionRes.missingField} = {formatNumber(proportionRes.solvedValue, 4)}
             </div>
           </div>
@@ -237,7 +266,7 @@ export default function RatioCalculatorTool() {
           </div>
 
           <h6 className="fw-semibold mb-2">Step-by-Step Breakdown</h6>
-          <ol className="mb-0 ps-3 text-body-secondary small d-flex flex-column gap-1">
+          <ol className="mb-0 ps-3 text-body-secondary small d-flex flex-column gap-1 result-number">
             {proportionRes.steps.map((s, i) => (
               <li key={i}>{s}</li>
             ))}
