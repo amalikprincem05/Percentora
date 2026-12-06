@@ -13,7 +13,7 @@ const FAQS = [
   },
   {
     q: 'How accurate are the calculations?',
-    a: 'All math executes directly in your browser using IEEE 754 double-precision floating-point arithmetic with smart epsilon rounding to prevent common decimal artifacts.',
+    a: 'All math executes directly in your browser using IEEE 754 double precision floating point arithmetic with smart epsilon rounding to prevent common decimal artifacts.',
   },
   {
     q: 'Does Percentora store the numbers I enter into the calculators?',
@@ -21,7 +21,7 @@ const FAQS = [
   },
   {
     q: 'How does the Discount Calculator handle stacked discounts?',
-    a: 'Stacked discounts are applied sequentially, meaning the extra discount percentage is subtracted from the already-discounted subtotal, matching real retail checkout registers.',
+    a: 'Stacked discounts are applied sequentially, meaning the extra discount percentage is subtracted from the discounted subtotal, matching real retail checkout registers.',
   },
   {
     q: 'Can the Ratio Calculator handle decimal values?',

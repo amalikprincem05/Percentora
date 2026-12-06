@@ -19,11 +19,11 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://percentora.com';
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: 'Percentora - Fast Percentage, Discount & Ratio Calculators',
+    default: 'Percentora: Fast Percentage, Discount & Ratio Calculators',
     template: '%s | Percentora',
   },
   description:
-    'Instant, accurate online calculators for percentages, percentage increase & decrease, shopping discounts, and ratios with step-by-step formulas and practical examples.',
+    'Instant, accurate online calculators for percentages, percentage increase & decrease, shopping discounts, and ratios with clear formulas and practical examples.',
   icons: {
     icon: '/favicon.svg',
   },
@@ -36,9 +36,9 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     siteName: 'Percentora',
-    title: 'Percentora - Fast Percentage, Discount & Ratio Calculators',
+    title: 'Percentora: Fast Percentage, Discount & Ratio Calculators',
     description:
-      'Compute percentages, discounts, growth rates, and ratios effortlessly with clear formulas and step-by-step breakdowns.',
+      'Compute percentages, discounts, growth rates, and ratios effortlessly with clear formulas and detailed breakdowns.',
   },
 };
 

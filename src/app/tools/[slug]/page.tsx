@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!tool) return {};
 
   return {
-    title: `${tool.name} - Free Online Calculator with Formula & Steps`,
+    title: `${tool.name}: Free Online Calculator with Formula & Steps`,
     description: tool.description,
     keywords: tool.keywords,
     alternates: {
@@ -40,7 +40,7 @@ const TOOL_EXAMPLES: Record<
 > = {
   'percentage-calculator': {
     overview:
-      'Use this multi-mode Percentage Calculator to solve the three most frequent percentage questions in finance, education, and daily budgeting.',
+      'Use this versatile Percentage Calculator to solve the three most frequent percentage questions in finance, education, and daily budgeting.',
     examples: [
       {
         title: 'Finding a Percentage of a Total',
@@ -93,7 +93,7 @@ const TOOL_EXAMPLES: Record<
   },
   'ratio-calculator': {
     overview:
-      'Reduce large ratios to their simplest whole-number form, inspect percentage proportions, or solve for any missing variable in A : B = C : D.',
+      'Reduce large ratios to their simplest whole number form, inspect percentage proportions, or solve for any missing variable in A : B = C : D.',
     examples: [
       {
         title: 'Simplifying Screen Aspect Ratios',

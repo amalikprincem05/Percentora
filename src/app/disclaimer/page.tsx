@@ -22,7 +22,7 @@ export default function DisclaimerPage() {
               While we strive for complete mathematical accuracy, results should not be construed as formal financial, tax, accounting, or legal advice. Always verify critical tax rates, commercial invoices, and financial agreements with a qualified professional.
             </p>
             <p className="mb-0">
-              <strong>Affiliate & Advertising Disclosure:</strong> Percentora may display third-party advertisements (such as Google AdSense) to keep our tools free for all users.
+              <strong>Affiliate & Advertising Disclosure:</strong> Percentora may display external advertisements (such as Google AdSense) to keep our tools free for all users.
             </p>
           </div>
         </div>

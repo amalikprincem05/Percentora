@@ -57,7 +57,7 @@ export default function HomePage() {
                 Everyday Percentage & Discount Math, <span className="text-primary">Solved Clearly.</span>
               </h1>
               <p className="lead text-body-secondary mb-4">
-                Percentora gives you four focused, distraction-free calculators for percentages, percentage increase & decrease, stacked discounts, and ratios, complete with step-by-step explanations.
+                Percentora gives you four focused calculators without clutter for percentages, percentage increase & decrease, stacked discounts, and ratios, complete with detailed explanations.
               </p>
               <div className="d-flex flex-wrap gap-3">
                 <Link href="/tools/percentage-calculator" className="btn btn-brand btn-lg px-4">
@@ -89,7 +89,7 @@ export default function HomePage() {
                     <code>Original × (1 − Discount%)</code>
                   </div>
                   <div className="p-3 rounded-3 bg-body-tertiary">
-                    <div className="fw-semibold text-primary">Cross-Multiplication Ratio</div>
+                    <div className="fw-semibold text-primary">Cross Multiplication Ratio</div>
                     <code>A : B = C : D  ⇒  A × D = B × C</code>
                   </div>
                 </div>
@@ -172,7 +172,7 @@ export default function HomePage() {
               <div className="surface-card p-4 h-100">
                 <div className="fw-bold text-primary fs-4 mb-2">01. Enter Your Numbers</div>
                 <p className="text-body-secondary small mb-0">
-                  Type your values into clean, validated inputs. Real-time browser computation updates results immediately as you type.
+                  Type your values into clean, validated inputs. Instant browser computation updates results immediately as you type.
                 </p>
               </div>
             </div>
@@ -180,7 +180,7 @@ export default function HomePage() {
               <div className="surface-card p-4 h-100">
                 <div className="fw-bold text-primary fs-4 mb-2">02. Inspect the Formula</div>
                 <p className="text-body-secondary small mb-0">
-                  Every result displays the exact algebraic formula and step-by-step arithmetic so you can double-check every figure.
+                  Every result displays the exact algebraic formula and clear arithmetic so you can double check every figure.
                 </p>
               </div>
             </div>
@@ -256,7 +256,7 @@ export default function HomePage() {
           <div className="surface-card p-4 p-md-5 text-center">
             <h2 className="h4 fw-bold mb-2">Get Practical Math & Smart Shopping Tips</h2>
             <p className="text-body-secondary small mb-4">
-              Occasional bite-sized guides on financial percentages, discount traps, and quick mental math. Zero spam.
+              Occasional short guides on financial percentages, discount traps, and quick mental math. Zero spam.
             </p>
             <NewsletterForm />
           </div>
