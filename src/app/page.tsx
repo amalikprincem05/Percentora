@@ -4,6 +4,31 @@ import { BLOG_POSTS } from '@/lib/blogData';
 import AdSlot from '@/components/AdSlot';
 import NewsletterForm from '@/components/NewsletterForm';
 
+const TOOL_IMAGES: Record<string, { url: string; alt: string }> = {
+  'percentage-calculator': {
+    url: 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=900&q=80',
+    alt: 'Calculator and financial sheets on desk',
+  },
+  'percentage-increase-decrease-calculator': {
+    url: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=80',
+    alt: 'Business growth analytics and percentage change chart',
+  },
+  'discount-calculator': {
+    url: 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=900&q=80',
+    alt: 'Retail sale shopping bags and discount tags',
+  },
+  'ratio-calculator': {
+    url: 'https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=900&q=80',
+    alt: 'Geometric ratio and proportion measurements',
+  },
+};
+
+const FALLBACK_BLOG_IMAGES = [
+  'https://images.unsplash.com/photo-1554224154-26032ffc0d07?auto=format&fit=crop&w=900&q=80',
+  'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=900&q=80',
+  'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=80',
+];
+
 export default function HomePage() {
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -77,7 +102,7 @@ export default function HomePage() {
       <div className="container">
         <AdSlot slotName="Top Leaderboard Banner" />
 
-        {/* Featured Tools Grid */}
+        {/* Featured Tools Grid with Online Images */}
         <section id="tools-grid" className="py-5">
           <div className="text-center mb-5">
             <h2 className="fw-bold">Four Focused Calculators</h2>
@@ -87,30 +112,52 @@ export default function HomePage() {
           </div>
 
           <div className="row g-4">
-            {TOOLS_LIST.map((tool) => (
-              <div className="col-md-6" key={tool.slug}>
-                <Link href={`/tools/${tool.slug}`} className="text-decoration-none text-body">
-                  <div className="surface-card tool-card p-4 h-100 d-flex flex-column justify-content-between">
-                    <div>
-                      <div className="d-flex justify-content-between align-items-start mb-3">
-                        <div className="icon-badge">
-                          <i className={`bi ${tool.icon}`} />
+            {TOOLS_LIST.map((tool) => {
+              const toolImg = TOOL_IMAGES[tool.slug] || {
+                url: 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=900&q=80',
+                alt: tool.name,
+              };
+
+              return (
+                <div className="col-md-6" key={tool.slug}>
+                  <Link href={`/tools/${tool.slug}`} className="text-decoration-none text-body">
+                    <div className="surface-card tool-card overflow-hidden h-100 d-flex flex-column justify-content-between">
+                      <div>
+                        <div className="position-relative">
+                          <img
+                            src={toolImg.url}
+                            alt={toolImg.alt}
+                            loading="lazy"
+                            className="w-100"
+                            style={{ height: 190, objectFit: 'cover' }}
+                          />
+                          <span className="badge rounded-pill text-bg-light border position-absolute top-0 end-0 m-3 shadow-sm">
+                            {tool.badge}
+                          </span>
                         </div>
-                        <span className="badge rounded-pill text-bg-light border">{tool.badge}</span>
+
+                        <div className="p-4 pb-3">
+                          <div className="d-flex align-items-center gap-3 mb-2">
+                            <div className="icon-badge flex-shrink-0">
+                              <i className={`bi ${tool.icon}`} />
+                            </div>
+                            <h3 className="h5 fw-bold mb-0">{tool.name}</h3>
+                          </div>
+                          <p className="text-body-secondary small mb-0">{tool.description}</p>
+                        </div>
                       </div>
-                      <h3 className="h5 fw-bold mb-2">{tool.name}</h3>
-                      <p className="text-body-secondary small mb-3">{tool.description}</p>
+
+                      <div className="d-flex justify-content-between align-items-center px-4 py-3 border-top small">
+                        <code className="text-primary">{tool.formulaPreview}</code>
+                        <span className="fw-semibold text-primary">
+                          Launch Tool <i className="bi bi-arrow-right ms-1" />
+                        </span>
+                      </div>
                     </div>
-                    <div className="d-flex justify-content-between align-items-center pt-3 border-top small">
-                      <code className="text-primary">{tool.formulaPreview}</code>
-                      <span className="fw-semibold text-primary">
-                        Launch Tool <i className="bi bi-arrow-right ms-1" />
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              </div>
-            ))}
+                  </Link>
+                </div>
+              );
+            })}
           </div>
         </section>
 
@@ -148,7 +195,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Educational Guides */}
+        {/* Educational Guides with Online Images */}
         <section className="py-5 border-top">
           <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
             <div>
@@ -161,27 +208,46 @@ export default function HomePage() {
           </div>
 
           <div className="row g-4">
-            {BLOG_POSTS.slice(0, 3).map((post) => (
-              <div className="col-md-4" key={post.slug}>
-                <article className="surface-card p-4 h-100 d-flex flex-column justify-content-between">
-                  <div>
-                    <div className="d-flex justify-content-between small text-body-secondary mb-2">
-                      <span>{post.category}</span>
-                      <span>{post.readingTime}</span>
-                    </div>
-                    <h3 className="h6 fw-bold mb-2">
-                      <Link href={`/blog/${post.slug}`} className="text-decoration-none text-body">
-                        {post.title}
+            {BLOG_POSTS.slice(0, 3).map((post, idx) => {
+              const coverUrl =
+                (post as { imageUrl?: string }).imageUrl ||
+                FALLBACK_BLOG_IMAGES[idx % FALLBACK_BLOG_IMAGES.length];
+
+              return (
+                <div className="col-md-4" key={post.slug}>
+                  <article className="surface-card overflow-hidden h-100 d-flex flex-column justify-content-between">
+                    <div>
+                      <Link href={`/blog/${post.slug}`} className="d-block overflow-hidden">
+                        <img
+                          src={coverUrl}
+                          alt={post.title}
+                          loading="lazy"
+                          className="w-100"
+                          style={{ height: 185, objectFit: 'cover' }}
+                        />
                       </Link>
-                    </h3>
-                    <p className="text-body-secondary small">{post.excerpt}</p>
-                  </div>
-                  <Link href={`/blog/${post.slug}`} className="small fw-semibold text-primary text-decoration-none">
-                    Read Guide →
-                  </Link>
-                </article>
-              </div>
-            ))}
+                      <div className="p-4 pb-2">
+                        <div className="d-flex justify-content-between small text-body-secondary mb-2">
+                          <span>{post.category}</span>
+                          <span>{post.readingTime}</span>
+                        </div>
+                        <h3 className="h6 fw-bold mb-2">
+                          <Link href={`/blog/${post.slug}`} className="text-decoration-none text-body">
+                            {post.title}
+                          </Link>
+                        </h3>
+                        <p className="text-body-secondary small mb-0">{post.excerpt}</p>
+                      </div>
+                    </div>
+                    <div className="px-4 pb-4 pt-2">
+                      <Link href={`/blog/${post.slug}`} className="small fw-semibold text-primary text-decoration-none">
+                        Read Guide →
+                      </Link>
+                    </div>
+                  </article>
+                </div>
+              );
+            })}
           </div>
         </section>
 
