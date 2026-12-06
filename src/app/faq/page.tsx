@@ -21,7 +21,7 @@ const FAQS = [
   },
   {
     q: 'How does the Discount Calculator handle stacked discounts?',
-    a: 'Stacked discounts are applied sequentially—meaning the extra discount percentage is subtracted from the already-discounted subtotal, matching real retail checkout registers.',
+    a: 'Stacked discounts are applied sequentially, meaning the extra discount percentage is subtracted from the already-discounted subtotal, matching real retail checkout registers.',
   },
   {
     q: 'Can the Ratio Calculator handle decimal values?',

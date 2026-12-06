@@ -57,7 +57,7 @@ export default function HomePage() {
                 Everyday Percentage & Discount Math, <span className="text-primary">Solved Clearly.</span>
               </h1>
               <p className="lead text-body-secondary mb-4">
-                Percentora gives you four focused, distraction-free calculators for percentages, percentage increase & decrease, stacked discounts, and ratios—complete with step-by-step explanations.
+                Percentora gives you four focused, distraction-free calculators for percentages, percentage increase & decrease, stacked discounts, and ratios, complete with step-by-step explanations.
               </p>
               <div className="d-flex flex-wrap gap-3">
                 <Link href="/tools/percentage-calculator" className="btn btn-brand btn-lg px-4">

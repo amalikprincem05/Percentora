@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!tool) return {};
 
   return {
-    title: `${tool.name} — Free Online Calculator with Formula & Steps`,
+    title: `${tool.name} - Free Online Calculator with Formula & Steps`,
     description: tool.description,
     keywords: tool.keywords,
     alternates: {
