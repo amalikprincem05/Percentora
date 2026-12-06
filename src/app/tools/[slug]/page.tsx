@@ -9,15 +9,16 @@ import RatioCalculatorTool from '@/components/tools/RatioCalculatorTool';
 import AdSlot from '@/components/AdSlot';
 
 interface PageProps {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 export function generateStaticParams() {
   return TOOLS_LIST.map((tool) => ({ slug: tool.slug }));
 }
 
-export function generateMetadata({ params }: PageProps): Metadata {
-  const tool = TOOLS_LIST.find((t) => t.slug === params.slug);
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const tool = TOOLS_LIST.find((t) => t.slug === slug);
   if (!tool) return {};
 
   return {
@@ -108,8 +109,9 @@ const TOOL_EXAMPLES: Record<
   },
 };
 
-export default function ToolPage({ params }: PageProps) {
-  const tool = TOOLS_LIST.find((t) => t.slug === params.slug);
+export default async function ToolPage({ params }: PageProps) {
+  const { slug } = await params;
+  const tool = TOOLS_LIST.find((t) => t.slug === slug);
   if (!tool) notFound();
 
   const details = TOOL_EXAMPLES[tool.slug];
