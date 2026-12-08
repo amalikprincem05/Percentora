@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { TOOLS_LIST } from '@/lib/toolsData';
 
 export const metadata: Metadata = {
-  title: 'All Calculators — Free Percentage, Discount, Ratio, Age & Date Tools | Percentora',
+  title: 'All Calculators | Percentora',
   description:
     'Explore all 10 free online calculators on Percentora: Percentage, Increase/Decrease, Discount, Ratio & Proportion, Age, Age Difference, Birthday Countdown, Date Difference, Working Days, and Time Duration.',
   alternates: { canonical: '/tools' },
@@ -15,7 +15,6 @@ export default function AllToolsPage() {
 
   return (
     <div className="container py-4 py-md-5">
-      {/* Breadcrumb */}
       <nav aria-label="breadcrumb" className="mb-3">
         <ol className="breadcrumb small">
           <li className="breadcrumb-item"><Link href="/">Home</Link></li>
@@ -32,18 +31,18 @@ export default function AllToolsPage() {
               {TOOLS_LIST.length} Free Browser Calculators
             </span>
             <h1 className="display-6 fw-bold mb-3">All Percentora Calculators</h1>
-            <p className="text-body-secondary mb-4" style={{ maxWidth: '660px' }}>
-              Select any calculator below for instant answers, floating-point precision safeguards, exact mathematical formulas, and step-by-step breakdowns. Everything runs directly in your browser with zero sign-ups or ads blocking your inputs.
+            <p className="text-body-secondary mb-4" style={{ maxWidth: '680px' }}>
+              Select any calculator below for instant results, exact mathematical formulas, and step-by-step explanations. Every calculation executes privately inside your browser—no sign-ups, subscriptions, or downloads required.
             </p>
             <div className="d-flex flex-wrap gap-2">
               <a href="#core-suite" className="btn btn-brand rounded-pill px-4 py-2 small fw-semibold">
-                Math, Discount &amp; Ratio (4)
+                Core Math &amp; Finance (4)
               </a>
               <a href="#date-age-suite" className="btn btn-outline-secondary rounded-pill px-4 py-2 small fw-semibold">
                 Age, Birthday, Date &amp; Time (6)
               </a>
-              <a href="#formula-cheat-sheet" className="btn btn-outline-primary rounded-pill px-4 py-2 small fw-semibold">
-                Quick Formula Sheet
+              <a href="#formula-reference" className="btn btn-outline-primary rounded-pill px-4 py-2 small fw-semibold">
+                Formula Reference
               </a>
             </div>
           </div>
@@ -54,7 +53,7 @@ export default function AllToolsPage() {
                 src="/images/hero-calculator.png"
                 alt="Percentora Calculator Suite"
                 className="img-fluid rounded-3"
-                style={{ maxHeight: '190px', objectFit: 'contain' }}
+                style={{ maxHeight: '185px', objectFit: 'contain' }}
               />
             </div>
           </div>
@@ -67,11 +66,11 @@ export default function AllToolsPage() {
           <div>
             <h2 className="h4 fw-bold mb-1">Main Percentage, Discount &amp; Ratio Calculators</h2>
             <p className="small text-body-secondary mb-0">
-              Essential everyday tools for shopping savings, business margins, exam grades, and proportional scaling.
+              Essential tools for everyday percentages, retail discounts, profit growth, and proportional scaling.
             </p>
           </div>
-          <span className="badge rounded-pill bg-primary bg-opacity-10 text-primary px-3 py-2">
-            Core Suite • 4 Tools
+          <span className="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill">
+            Core Suite
           </span>
         </div>
 
@@ -80,8 +79,8 @@ export default function AllToolsPage() {
             <div className="col-md-6 col-lg-3" key={tool.slug}>
               <Link href={`/tools/${tool.slug}`} className="text-decoration-none text-reset">
                 <div className="surface-card tool-card h-100 overflow-hidden d-flex flex-column">
-                  {/* Small Matching Tool Cover Thumbnail */}
-                  <div className="position-relative" style={{ height: '125px' }}>
+                  {/* Small Tool Header Image + Floating Icon */}
+                  <div className="position-relative" style={{ height: '120px' }}>
                     <img
                       src={tool.thumbPhoto}
                       alt={tool.name}
@@ -93,21 +92,28 @@ export default function AllToolsPage() {
                       #{index + 1}
                     </span>
                     <div
-                      className="position-absolute bottom-0 start-0 m-2 bg-white rounded-3 p-1 shadow-sm"
-                      style={{ width: 38, height: 38 }}
+                      className="position-absolute bottom-0 start-0 m-2 rounded-3 p-1 shadow-sm d-flex align-items-center justify-content-center"
+                      style={{ width: 40, height: 40, backgroundColor: tool.accentColor }}
                     >
-                      <img src={tool.image} alt="" width={30} height={30} className="rounded-2" />
+                      <img src={tool.image} alt="" width={28} height={28} />
                     </div>
                   </div>
 
                   <div className="p-4 d-flex flex-column flex-grow-1">
-                    <div className="small text-primary fw-semibold mb-1">{tool.badge}</div>
-                    <h3 className="h6 fw-bold mb-2">{tool.name}</h3>
+                    <div className="small fw-semibold mb-1" style={{ color: tool.accentBg }}>
+                      {tool.badge}
+                    </div>
+                    <h3 className="h5 fw-bold mb-1">{tool.name}</h3>
+                    <div className="small text-body-secondary fw-medium mb-2">{tool.shortTagline}</div>
                     <p className="small text-body-secondary flex-grow-1 mb-3">{tool.description}</p>
 
                     <div className="d-flex flex-wrap gap-1 mb-3">
                       {tool.useCases.map((uc) => (
-                        <span key={uc} className="badge bg-body-secondary text-body-secondary fw-normal" style={{ fontSize: '0.7rem' }}>
+                        <span
+                          key={uc}
+                          className="badge bg-body-secondary text-body-secondary fw-normal"
+                          style={{ fontSize: '0.7rem' }}
+                        >
                           {uc}
                         </span>
                       ))}
@@ -131,11 +137,11 @@ export default function AllToolsPage() {
           <div>
             <h2 className="h4 fw-bold mb-1">Age, Birthday, Date &amp; Time Calculators</h2>
             <p className="small text-body-secondary mb-0">
-              UTC-normalized calendar and time tools built to handle leap years, business holidays, and overnight shifts accurately.
+              Precision calendar and shift calculators built to handle leap years, public holidays, and midnight rollovers.
             </p>
           </div>
-          <span className="badge rounded-pill bg-primary bg-opacity-10 text-primary px-3 py-2">
-            Date &amp; Age Suite • 6 Tools
+          <span className="badge bg-body-secondary text-body-secondary px-3 py-2 rounded-pill">
+            Date &amp; Age Suite
           </span>
         </div>
 
@@ -144,8 +150,8 @@ export default function AllToolsPage() {
             <div className="col-md-6 col-lg-4" key={tool.slug}>
               <Link href={`/tools/${tool.slug}`} className="text-decoration-none text-reset">
                 <div className="surface-card tool-card h-100 overflow-hidden d-flex flex-column">
-                  {/* Small Matching Tool Cover Thumbnail */}
-                  <div className="position-relative" style={{ height: '135px' }}>
+                  {/* Small Tool Header Image + Floating Icon */}
+                  <div className="position-relative" style={{ height: '130px' }}>
                     <img
                       src={tool.thumbPhoto}
                       alt={tool.name}
@@ -153,24 +159,32 @@ export default function AllToolsPage() {
                       className="w-100 h-100"
                       style={{ objectFit: 'cover' }}
                     />
-                    <span className="badge text-bg-primary position-absolute top-0 end-0 m-2 small">
+                    <span
+                      className="badge position-absolute top-0 end-0 m-2 small text-white"
+                      style={{ backgroundColor: tool.accentBg }}
+                    >
                       {tool.badge}
                     </span>
                     <div
-                      className="position-absolute bottom-0 start-0 m-2 bg-white rounded-3 p-1 shadow-sm"
-                      style={{ width: 38, height: 38 }}
+                      className="position-absolute bottom-0 start-0 m-2 rounded-3 p-1 shadow-sm d-flex align-items-center justify-content-center"
+                      style={{ width: 40, height: 40, backgroundColor: tool.accentColor }}
                     >
-                      <img src={tool.image} alt="" width={30} height={30} className="rounded-2" />
+                      <img src={tool.image} alt="" width={28} height={28} />
                     </div>
                   </div>
 
                   <div className="p-4 d-flex flex-column flex-grow-1">
-                    <h3 className="h5 fw-bold mb-2">{tool.name}</h3>
+                    <h3 className="h5 fw-bold mb-1">{tool.name}</h3>
+                    <div className="small text-body-secondary fw-medium mb-2">{tool.shortTagline}</div>
                     <p className="small text-body-secondary flex-grow-1 mb-3">{tool.description}</p>
 
                     <div className="d-flex flex-wrap gap-1 mb-3">
                       {tool.useCases.map((uc) => (
-                        <span key={uc} className="badge bg-body-secondary text-body-secondary fw-normal" style={{ fontSize: '0.72rem' }}>
+                        <span
+                          key={uc}
+                          className="badge bg-body-secondary text-body-secondary fw-normal"
+                          style={{ fontSize: '0.72rem' }}
+                        >
                           {uc}
                         </span>
                       ))}
@@ -188,16 +202,16 @@ export default function AllToolsPage() {
         </div>
       </section>
 
-      {/* Section 3: Quick Formula Cheat Sheet Table */}
-      <section id="formula-cheat-sheet" className="mb-5">
+      {/* Section 3: Quick Formula Reference Table */}
+      <section id="formula-reference" className="mb-5">
         <div className="surface-card p-4 p-md-5 rounded-4">
           <div className="mb-4">
             <span className="badge rounded-pill bg-primary bg-opacity-10 text-primary px-3 py-2 mb-2 fw-semibold">
-              Quick Reference
+              Formula Cheat Sheet
             </span>
-            <h2 className="h4 fw-bold mb-1">Core Formulas Behind Every Percentora Tool</h2>
+            <h2 className="h4 fw-bold mb-1">Equations Used Across All {TOOLS_LIST.length} Calculators</h2>
             <p className="small text-body-secondary mb-0">
-              Every calculator shows its live equation with your exact numbers—here is a quick overview of all 10 formulas.
+              Every tool displays its exact equation alongside your live numbers. Compare all formulas at a glance below.
             </p>
           </div>
 
@@ -206,22 +220,22 @@ export default function AllToolsPage() {
               <thead>
                 <tr>
                   <th className="py-3">Calculator</th>
-                  <th className="py-3">Primary Formula</th>
-                  <th className="py-3">Common Uses</th>
-                  <th className="py-3 text-end">Launch</th>
+                  <th className="py-3">Category</th>
+                  <th className="py-3">Core Formula</th>
+                  <th className="py-3 text-end">Action</th>
                 </tr>
               </thead>
               <tbody>
                 {TOOLS_LIST.map((tool) => (
                   <tr key={tool.slug}>
                     <td className="py-3 fw-semibold">{tool.name}</td>
+                    <td className="py-3 text-body-secondary">{tool.category}</td>
                     <td className="py-3">
-                      <code className="text-primary">{tool.sampleFormula}</code>
+                      <code className="text-primary">{tool.formulaPreview}</code>
                     </td>
-                    <td className="py-3 text-body-secondary">{tool.useCases.join(' • ')}</td>
                     <td className="py-3 text-end">
                       <Link href={`/tools/${tool.slug}`} className="btn btn-sm btn-outline-primary rounded-pill px-3">
-                        Open
+                        Launch
                       </Link>
                     </td>
                   </tr>
@@ -232,24 +246,24 @@ export default function AllToolsPage() {
         </div>
       </section>
 
-      {/* Section 4: Why Calculate on Percentora */}
+      {/* Section 4: Bottom Info Banner */}
       <section>
         <div className="usecase-blue-card p-4 p-md-5 rounded-4">
           <div className="row g-4 align-items-center">
             <div className="col-lg-8">
-              <h2 className="h4 fw-bold mb-2">Built for Speed, Privacy &amp; Step-by-Step Clarity</h2>
+              <h2 className="h4 fw-bold mb-2">Want to Learn the Math Behind Every Formula?</h2>
               <p className="small text-body-secondary mb-3">
-                Unlike legacy calculator portals that hide equations behind cluttered banners, Percentora computes every value locally in your browser with floating-point rounding safeguards, one-click copy buttons, and full Light/Dark mode support.
+                Explore our 20+ step-by-step tutorials covering mental percentage shortcuts, stacked retail discounts, profit margin vs. markup, leap-year age rules, and payroll decimal hours.
               </p>
               <div className="d-flex flex-wrap gap-3 small fw-semibold">
-                <span><i className="bi bi-check-circle-fill text-primary me-1" />100% Client-Side Privacy</span>
-                <span><i className="bi bi-check-circle-fill text-primary me-1" />Step-by-Step Solutions</span>
-                <span><i className="bi bi-check-circle-fill text-primary me-1" />Leap-Year &amp; Midnight Safe</span>
+                <span><i className="bi bi-check-circle-fill text-primary me-1" />100% Free &amp; Private</span>
+                <span><i className="bi bi-check-circle-fill text-primary me-1" />Step-by-Step Breakdowns</span>
+                <span><i className="bi bi-check-circle-fill text-primary me-1" />Zero Sign-Ups</span>
               </div>
             </div>
             <div className="col-lg-4 text-lg-end">
               <Link href="/blog" className="btn btn-brand rounded-pill px-4 py-2 fw-semibold">
-                Explore Math &amp; Formula Guides &rarr;
+                Read Formula Guides &rarr;
               </Link>
             </div>
           </div>
