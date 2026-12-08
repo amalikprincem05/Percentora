@@ -394,3 +394,443 @@ export function solveProportion(
 
   return { missingField: target, solvedValue, formula, steps };
 }
+
+export interface RatioCompareResult {
+  ratio1Decimal: number;
+  ratio2Decimal: number;
+  relation: 'equal' | 'greater' | 'less';
+  formula: string;
+  steps: string[];
+}
+
+export function compareRatios(a: number, b: number, c: number, d: number): RatioCompareResult {
+  assertValidInput(a, 'First Ratio A');
+  assertValidInput(b, 'First Ratio B', { allowZero: false });
+  assertValidInput(c, 'Second Ratio C');
+  assertValidInput(d, 'Second Ratio D', { allowZero: false });
+
+  const r1 = roundSmart(a / b, 6);
+  const r2 = roundSmart(c / d, 6);
+  const cross1 = roundSmart(a * d, 4);
+  const cross2 = roundSmart(b * c, 4);
+  const relation = Math.abs(cross1 - cross2) < 1e-9 ? 'equal' : cross1 > cross2 ? 'greater' : 'less';
+
+  return {
+    ratio1Decimal: r1,
+    ratio2Decimal: r2,
+    relation,
+    formula: 'Compare A/B and C/D using cross products (A x D) vs (B x C)',
+    steps: [
+      `Convert ${formatNumber(a, 4)} : ${formatNumber(b, 4)} to decimal: ${formatNumber(a, 4)} / ${formatNumber(b, 4)} = ${formatNumber(r1, 4)}`,
+      `Convert ${formatNumber(c, 4)} : ${formatNumber(d, 4)} to decimal: ${formatNumber(c, 4)} / ${formatNumber(d, 4)} = ${formatNumber(r2, 4)}`,
+      `Cross-multiply: (${formatNumber(a, 4)} x ${formatNumber(d, 4)} = ${formatNumber(cross1, 4)}) vs (${formatNumber(b, 4)} x ${formatNumber(c, 4)} = ${formatNumber(cross2, 4)})`,
+    ],
+  };
+}
+
+function parseISODateUTC(dateStr: string, label: string): Date {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+    throw new Error(`Please select a valid date for ${label}.`);
+  }
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) {
+    throw new Error(`${label} is not a valid calendar date.`);
+  }
+  return dt;
+}
+
+function diffYMD(start: Date, end: Date): { years: number; months: number; days: number } {
+  let years = end.getUTCFullYear() - start.getUTCFullYear();
+  let months = end.getUTCMonth() - start.getUTCMonth();
+  let days = end.getUTCDate() - start.getUTCDate();
+
+  if (days < 0) {
+    months -= 1;
+    const prevMonthLastDay = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), 0)).getUTCDate();
+    days += prevMonthLastDay;
+  }
+  if (months < 0) {
+    years -= 1;
+    months += 12;
+  }
+  return { years, months, days };
+}
+
+export interface AgeResult {
+  years: number;
+  months: number;
+  days: number;
+  totalDays: number;
+  totalWeeks: number;
+  totalHours: number;
+  nextBirthdayDate: string;
+  daysUntilNextBirthday: number;
+  formula: string;
+  steps: string[];
+}
+
+export function calcAge(dobStr: string, asOfStr: string): AgeResult {
+  const dob = parseISODateUTC(dobStr, 'Date of Birth');
+  const asOf = parseISODateUTC(asOfStr, 'Target Date');
+
+  if (asOf.getTime() < dob.getTime()) {
+    throw new Error('Target date cannot be earlier than the Date of Birth.');
+  }
+
+  const { years, months, days } = diffYMD(dob, asOf);
+  const msPerDay = 86_400_000;
+  const totalDays = Math.floor((asOf.getTime() - dob.getTime()) / msPerDay);
+  const totalWeeks = roundSmart(totalDays / 7, 2);
+  const totalHours = totalDays * 24;
+
+  const birthMonth = dob.getUTCMonth();
+  const birthDay = dob.getUTCDate();
+  let nextYear = asOf.getUTCFullYear();
+
+  const makeBirthday = (yr: number) => {
+    if (birthMonth === 1 && birthDay === 29) {
+      const isLeap = (yr % 4 === 0 && yr % 100 !== 0) || yr % 400 === 0;
+      return new Date(Date.UTC(yr, 1, isLeap ? 29 : 28));
+    }
+    return new Date(Date.UTC(yr, birthMonth, birthDay));
+  };
+
+  let nextBday = makeBirthday(nextYear);
+  if (nextBday.getTime() <= asOf.getTime()) {
+    nextYear += 1;
+    nextBday = makeBirthday(nextYear);
+  }
+
+  const daysUntilNextBirthday = Math.round((nextBday.getTime() - asOf.getTime()) / msPerDay);
+  const nextBirthdayDate = nextBday.toISOString().slice(0, 10);
+
+  return {
+    years,
+    months,
+    days,
+    totalDays,
+    totalWeeks,
+    totalHours,
+    nextBirthdayDate,
+    daysUntilNextBirthday,
+    formula: 'Exact Age = (Target Year, Month, Day) - (Birth Year, Month, Day)',
+    steps: [
+      `Birth date: ${dobStr} | Reference date: ${asOfStr}`,
+      `Calendar breakdown: ${years} years, ${months} months, and ${days} days`,
+      `Total elapsed days: ${totalDays.toLocaleString('en-US')} days (${formatNumber(totalWeeks, 1)} weeks)`,
+      `Next birthday occurs on ${nextBirthdayDate} (${daysUntilNextBirthday} days remaining)`,
+    ],
+  };
+}
+
+export interface AgeDifferenceResult {
+  years: number;
+  months: number;
+  days: number;
+  totalDays: number;
+  totalWeeks: number;
+  olderPerson: 'Person 1' | 'Person 2' | 'Same age';
+  formula: string;
+  steps: string[];
+}
+
+export function calcAgeDifference(dob1Str: string, dob2Str: string): AgeDifferenceResult {
+  const d1 = parseISODateUTC(dob1Str, 'First Birth Date');
+  const d2 = parseISODateUTC(dob2Str, 'Second Birth Date');
+
+  const msPerDay = 86_400_000;
+  const totalDays = Math.abs(Math.round((d2.getTime() - d1.getTime()) / msPerDay));
+  const totalWeeks = roundSmart(totalDays / 7, 2);
+
+  if (d1.getTime() === d2.getTime()) {
+    return {
+      years: 0,
+      months: 0,
+      days: 0,
+      totalDays: 0,
+      totalWeeks: 0,
+      olderPerson: 'Same age',
+      formula: 'Age Difference = |Birth Date 2 - Birth Date 1|',
+      steps: ['Both birth dates are identical. The age difference is 0 days.'],
+    };
+  }
+
+  const earlier = d1.getTime() < d2.getTime() ? d1 : d2;
+  const later = d1.getTime() < d2.getTime() ? d2 : d1;
+  const olderPerson = d1.getTime() < d2.getTime() ? 'Person 1' : 'Person 2';
+  const { years, months, days } = diffYMD(earlier, later);
+
+  return {
+    years,
+    months,
+    days,
+    totalDays,
+    totalWeeks,
+    olderPerson,
+    formula: 'Age Difference = Later Birth Date - Earlier Birth Date',
+    steps: [
+      `Earlier birth date: ${earlier.toISOString().slice(0, 10)} (${olderPerson} is older)`,
+      `Later birth date: ${later.toISOString().slice(0, 10)}`,
+      `Exact calendar gap: ${years} years, ${months} months, and ${days} days (${totalDays.toLocaleString('en-US')} total days)`,
+    ],
+  };
+}
+
+export interface BirthdayCountdownResult {
+  nextBirthdayISO: string;
+  weekday: string;
+  turningAge: number;
+  remainingDays: number;
+  remainingWeeks: number;
+  isBirthdayToday: boolean;
+  formula: string;
+  steps: string[];
+}
+
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+export function calcBirthdayCountdown(dobStr: string, todayStr: string): BirthdayCountdownResult {
+  const dob = parseISODateUTC(dobStr, 'Date of Birth');
+  const today = parseISODateUTC(todayStr, 'Current Date');
+
+  if (today.getTime() < dob.getTime()) {
+    throw new Error('Date of birth cannot be in the future.');
+  }
+
+  const birthMonth = dob.getUTCMonth();
+  const birthDay = dob.getUTCDate();
+  const makeBirthday = (yr: number) => {
+    if (birthMonth === 1 && birthDay === 29) {
+      const isLeap = (yr % 4 === 0 && yr % 100 !== 0) || yr % 400 === 0;
+      return new Date(Date.UTC(yr, 1, isLeap ? 29 : 28));
+    }
+    return new Date(Date.UTC(yr, birthMonth, birthDay));
+  };
+
+  let targetYear = today.getUTCFullYear();
+  let nextBday = makeBirthday(targetYear);
+  const isBirthdayToday = nextBday.getTime() === today.getTime();
+
+  if (nextBday.getTime() < today.getTime()) {
+    targetYear += 1;
+    nextBday = makeBirthday(targetYear);
+  }
+
+  const remainingDays = Math.round((nextBday.getTime() - today.getTime()) / 86_400_000);
+  const remainingWeeks = roundSmart(remainingDays / 7, 1);
+  const turningAge = targetYear - dob.getUTCFullYear();
+  const weekday = WEEKDAYS[nextBday.getUTCDay()];
+  const nextBirthdayISO = nextBday.toISOString().slice(0, 10);
+
+  return {
+    nextBirthdayISO,
+    weekday,
+    turningAge,
+    remainingDays,
+    remainingWeeks,
+    isBirthdayToday,
+    formula: 'Days Remaining = Next Birthday Date - Current Date',
+    steps: [
+      `Next birthday date: ${nextBirthdayISO} (${weekday})`,
+      `Upcoming milestone age: ${turningAge} years old`,
+      `Days remaining from ${todayStr}: ${remainingDays} days (${remainingWeeks} weeks)`,
+    ],
+  };
+}
+
+export interface DateDifferenceResult {
+  totalDays: number;
+  weeks: number;
+  remainingDaysAfterWeeks: number;
+  years: number;
+  months: number;
+  days: number;
+  inclusive: boolean;
+  formula: string;
+  steps: string[];
+}
+
+export function calcDateDifference(
+  startStr: string,
+  endStr: string,
+  inclusive = false
+): DateDifferenceResult {
+  const start = parseISODateUTC(startStr, 'Start Date');
+  const end = parseISODateUTC(endStr, 'End Date');
+
+  const earlier = start.getTime() <= end.getTime() ? start : end;
+  const later = start.getTime() <= end.getTime() ? end : start;
+
+  const adjustedEnd = inclusive ? new Date(later.getTime() + 86_400_000) : later;
+  const totalDays = Math.round((adjustedEnd.getTime() - earlier.getTime()) / 86_400_000);
+  const weeks = Math.floor(totalDays / 7);
+  const remainingDaysAfterWeeks = totalDays % 7;
+  const { years, months, days } = diffYMD(earlier, adjustedEnd);
+
+  return {
+    totalDays,
+    weeks,
+    remainingDaysAfterWeeks,
+    years,
+    months,
+    days,
+    inclusive,
+    formula: inclusive
+      ? 'Total Days (Inclusive) = (End Date - Start Date) + 1 day'
+      : 'Total Days (Exclusive) = End Date - Start Date',
+    steps: [
+      `Start date: ${startStr} | End date: ${endStr} (${inclusive ? 'Inclusive of end date' : 'Exclusive of end date'})`,
+      `Total days: ${totalDays.toLocaleString('en-US')} days`,
+      `Weeks breakdown: ${weeks.toLocaleString('en-US')} weeks and ${remainingDaysAfterWeeks} days`,
+      `Calendar breakdown: ${years} years, ${months} months, and ${days} days`,
+    ],
+  };
+}
+
+export interface WorkingDaysResult {
+  totalCalendarDays: number;
+  workingDays: number;
+  weekendDays: number;
+  holidayDaysExcluded: number;
+  formula: string;
+  steps: string[];
+}
+
+export function calcWorkingDays(
+  startStr: string,
+  endStr: string,
+  weekendDaysOfWeek: number[] = [0, 6],
+  customHolidays: string[] = [],
+  inclusive = true
+): WorkingDaysResult {
+  const start = parseISODateUTC(startStr, 'Start Date');
+  const end = parseISODateUTC(endStr, 'End Date');
+
+  if (end.getTime() < start.getTime()) {
+    throw new Error('End Date must be on or after Start Date.');
+  }
+
+  const holidaySet = new Set(
+    customHolidays
+      .map((h) => h.trim())
+      .filter((h) => /^\d{4}-\d{2}-\d{2}$/.test(h))
+  );
+  const weekendSet = new Set(weekendDaysOfWeek);
+
+  let totalCalendarDays = 0;
+  let workingDays = 0;
+  let weekendDays = 0;
+  let holidayDaysExcluded = 0;
+
+  const limitTime = inclusive ? end.getTime() : end.getTime() - 86_400_000;
+  for (let t = start.getTime(); t <= limitTime; t += 86_400_000) {
+    totalCalendarDays += 1;
+    const cur = new Date(t);
+    const iso = cur.toISOString().slice(0, 10);
+    const dow = cur.getUTCDay();
+
+    if (weekendSet.has(dow)) {
+      weekendDays += 1;
+    } else if (holidaySet.has(iso)) {
+      holidayDaysExcluded += 1;
+    } else {
+      workingDays += 1;
+    }
+  }
+
+  return {
+    totalCalendarDays,
+    workingDays,
+    weekendDays,
+    holidayDaysExcluded,
+    formula: 'Working Days = Total Days - Weekend Days - Weekday Holidays',
+    steps: [
+      `Evaluated ${totalCalendarDays} calendar days from ${startStr} to ${endStr}`,
+      `Subtracted ${weekendDays} configured weekend days`,
+      `Subtracted ${holidayDaysExcluded} matching weekday holidays`,
+      `Net working days: ${workingDays} business days`,
+    ],
+  };
+}
+
+export interface TimeDurationResult {
+  totalSeconds: number;
+  totalMinutes: number;
+  totalHours: number;
+  hours: number;
+  minutes: number;
+  seconds: number;
+  crossedMidnight: boolean;
+  formula: string;
+  steps: string[];
+}
+
+function parseTimeSeconds(timeStr: string, label: string): number {
+  const match = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(timeStr.trim());
+  if (!match) {
+    throw new Error(`Please enter a valid time for ${label}.`);
+  }
+  const h = Number(match[1]);
+  const m = Number(match[2]);
+  const s = Number(match[3] || 0);
+  if (h > 23 || m > 59 || s > 59) {
+    throw new Error(`${label} must use valid 24-hour clock values.`);
+  }
+  return h * 3600 + m * 60 + s;
+}
+
+export function calcTimeDuration(
+  startTime: string,
+  endTime: string,
+  startDate?: string,
+  endDate?: string
+): TimeDurationResult {
+  const startSec = parseTimeSeconds(startTime, 'Start Time');
+  const endSec = parseTimeSeconds(endTime, 'End Time');
+
+  let diffSec = 0;
+  let crossedMidnight = false;
+
+  if (startDate && endDate) {
+    const sDate = parseISODateUTC(startDate, 'Start Date');
+    const eDate = parseISODateUTC(endDate, 'End Date');
+    const dayDiff = Math.round((eDate.getTime() - sDate.getTime()) / 86_400_000);
+    diffSec = dayDiff * 86400 + (endSec - startSec);
+    if (diffSec < 0) {
+      throw new Error('End date and time must be after start date and time.');
+    }
+    crossedMidnight = dayDiff > 0;
+  } else {
+    if (endSec >= startSec) {
+      diffSec = endSec - startSec;
+    } else {
+      diffSec = 86400 - startSec + endSec;
+      crossedMidnight = true;
+    }
+  }
+
+  const hours = Math.floor(diffSec / 3600);
+  const minutes = Math.floor((diffSec % 3600) / 60);
+  const seconds = diffSec % 60;
+  const totalMinutes = roundSmart(diffSec / 60, 2);
+  const totalHours = roundSmart(diffSec / 3600, 4);
+
+  return {
+    totalSeconds: diffSec,
+    totalMinutes,
+    totalHours,
+    hours,
+    minutes,
+    seconds,
+    crossedMidnight,
+    formula: crossedMidnight
+      ? 'Duration = (24:00:00 - Start Time) + End Time (+ Multi-Day Offset)'
+      : 'Duration = End Time - Start Time',
+    steps: [
+      `Start time: ${startTime}${startDate ? ` (${startDate})` : ''} | End time: ${endTime}${endDate ? ` (${endDate})` : ''}`,
+      crossedMidnight ? 'Overnight / multi-day boundary detected and accounted for automatically' : 'Same-day duration calculated directly',
+      `Exact breakdown: ${hours} hours, ${minutes} minutes, ${seconds} seconds (${formatNumber(totalHours, 2)} total hours)`,
+    ],
+  };
+}

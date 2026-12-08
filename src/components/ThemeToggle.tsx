@@ -7,28 +7,45 @@ export default function ThemeToggle() {
 
   useEffect(() => {
     const saved = localStorage.getItem('percentora-theme') as 'light' | 'dark' | null;
-    const preferred =
-      saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    setTheme(preferred);
-    document.documentElement.setAttribute('data-bs-theme', preferred);
+    const initial = saved || 'light';
+    setTheme(initial);
+    document.documentElement.setAttribute('data-bs-theme', initial);
   }, []);
 
-  const toggleTheme = () => {
-    const next = theme === 'light' ? 'dark' : 'light';
+  const setMode = (next: 'light' | 'dark') => {
     setTheme(next);
     localStorage.setItem('percentora-theme', next);
     document.documentElement.setAttribute('data-bs-theme', next);
   };
 
   return (
-    <button
-      type="button"
-      onClick={toggleTheme}
-      className="btn btn-outline-secondary btn-sm rounded-pill px-3 d-inline-flex align-items-center gap-2"
-      aria-label="Toggle color theme"
+    <div
+      className="theme-pill-toggle d-inline-flex align-items-center p-1 rounded-pill border"
+      role="group"
+      aria-label="Theme switch"
     >
-      <i className={`bi ${theme === 'light' ? 'bi-moon-stars-fill' : 'bi-sun-fill'}`} />
-      <span>{theme === 'light' ? 'Dark' : 'Light'}</span>
-    </button>
+      <button
+        type="button"
+        onClick={() => setMode('light')}
+        aria-label="Light mode"
+        className={`btn btn-sm rounded-pill p-1 d-inline-flex align-items-center justify-content-center border-0 ${
+          theme === 'light' ? 'bg-warning-subtle text-warning shadow-sm' : 'text-body-secondary'
+        }`}
+        style={{ width: '30px', height: '30px' }}
+      >
+        <i className="bi bi-sun-fill" style={{ fontSize: '0.85rem' }} />
+      </button>
+      <button
+        type="button"
+        onClick={() => setMode('dark')}
+        aria-label="Dark mode"
+        className={`btn btn-sm rounded-pill p-1 d-inline-flex align-items-center justify-content-center border-0 ${
+          theme === 'dark' ? 'bg-dark text-white shadow-sm' : 'text-body-secondary'
+        }`}
+        style={{ width: '30px', height: '30px' }}
+      >
+        <i className="bi bi-moon-fill" style={{ fontSize: '0.8rem' }} />
+      </button>
+    </div>
   );
 }

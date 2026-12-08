@@ -1,267 +1,388 @@
+'use client';
+
 import Link from 'next/link';
+import { useState } from 'react';
 import { TOOLS_LIST } from '@/lib/toolsData';
 import { BLOG_POSTS } from '@/lib/blogData';
-import AdSlot from '@/components/AdSlot';
-import NewsletterForm from '@/components/NewsletterForm';
-
-const TOOL_IMAGES: Record<string, { url: string; alt: string }> = {
-  'percentage-calculator': {
-    url: 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=900&q=80',
-    alt: 'Calculator and financial sheets on desk',
-  },
-  'percentage-increase-decrease-calculator': {
-    url: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=80',
-    alt: 'Business growth analytics and percentage change chart',
-  },
-  'discount-calculator': {
-    url: 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=900&q=80',
-    alt: 'Retail sale shopping bags and discount tags',
-  },
-  'ratio-calculator': {
-    url: 'https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=900&q=80',
-    alt: 'Geometric ratio and proportion measurements',
-  },
-};
-
-const FALLBACK_BLOG_IMAGES = [
-  'https://images.unsplash.com/photo-1554224154-26032ffc0d07?auto=format&fit=crop&w=900&q=80',
-  'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=900&q=80',
-  'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=80',
-];
 
 export default function HomePage() {
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: 'Percentora',
-    url: process.env.NEXT_PUBLIC_SITE_URL || 'https://percentora.com',
-    description: 'Fast, accurate online percentage, discount, growth, and ratio calculators.',
-  };
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const topQuickTools = TOOLS_LIST.slice(0, 4);
+  const mainFeaturedTools = TOOLS_LIST.slice(0, 3);
+  const remainingTools = TOOLS_LIST.slice(3);
+
+  const filteredTools = searchQuery.trim()
+    ? TOOLS_LIST.filter(
+        (t) =>
+          t.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          t.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          t.keywords.some((k) => k.toLowerCase().includes(searchQuery.toLowerCase()))
+      )
+    : [];
 
   return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-
-      {/* Hero Section */}
-      <section className="hero-gradient py-5 border-bottom">
-        <div className="container py-lg-4">
-          <div className="row align-items-center g-5">
+    <div>
+      <section className="hero-gradient py-4 py-md-5" id="hero-search">
+        <div className="container py-2 py-md-3">
+          <div className="row align-items-center g-4">
             <div className="col-lg-7">
-              <span className="badge rounded-pill text-bg-primary px-3 py-2 mb-3 fw-medium">
-                100% Free • Instant Precision • Formula Transparency
+              <span className="badge rounded-pill bg-primary bg-opacity-10 text-primary px-3 py-2 mb-3 fw-semibold">
+                <i className="bi bi-lightning-charge-fill me-1" />
+                Smart Calculators for Everyday Life
               </span>
-              <h1 className="display-5 fw-bold mb-3">
-                Everyday Percentage & Discount Math, <span className="text-primary">Solved Clearly.</span>
+
+              <h1 className="display-4 fw-bold mb-3" style={{ lineHeight: 1.12 }}>
+                Calculate Anything.
+                <br />
+                <span className="text-primary">Simply.</span>
               </h1>
-              <p className="lead text-body-secondary mb-4">
-                Percentora gives you four focused calculators without clutter for percentages, percentage increase & decrease, stacked discounts, and ratios, complete with detailed explanations.
+
+              <p className="text-body-secondary fs-6 mb-4" style={{ maxWidth: '520px' }}>
+                Fast, accurate and easy-to-use calculators for your study, work and daily life, all in one place.
               </p>
-              <div className="d-flex flex-wrap gap-3">
-                <Link href="/tools/percentage-calculator" className="btn btn-brand btn-lg px-4">
-                  Open Percentage Calculator
-                </Link>
-                <a href="#tools-grid" className="btn btn-outline-secondary btn-lg px-4">
-                  Explore All 4 Tools
-                </a>
+
+              <div className="position-relative mb-3" style={{ maxWidth: '540px' }}>
+                <div className="hero-search-pill d-flex align-items-center p-1 ps-3 rounded-pill shadow-sm">
+                  <i className="bi bi-search text-body-secondary me-2" />
+                  <input
+                    type="search"
+                    className="form-control border-0 bg-transparent shadow-none"
+                    placeholder="Search for a calculator..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    aria-label="Search for a calculator"
+                  />
+                  <Link href="/tools" className="btn btn-brand rounded-pill px-4 py-2 fw-semibold">
+                    Search
+                  </Link>
+                </div>
+
+                {searchQuery.trim() !== '' && (
+                  <div className="surface-card mt-2 p-2 position-relative" style={{ zIndex: 20 }}>
+                    {filteredTools.length > 0 ? (
+                      <div className="list-group list-group-flush">
+                        {filteredTools.map((tool) => (
+                          <Link
+                            key={tool.slug}
+                            href={`/tools/${tool.slug}`}
+                            className="list-group-item list-group-item-action border-0 rounded-3 py-2 d-flex align-items-center gap-2"
+                          >
+                            <img src={tool.image} alt={tool.name} width={28} height={28} />
+                            <div>
+                              <div className="fw-semibold small text-primary">{tool.name}</div>
+                              <div className="small text-body-secondary">{tool.shortTagline}</div>
+                            </div>
+                          </Link>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="p-2 small text-body-secondary">
+                        No calculators matched &quot;{searchQuery}&quot;.
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <div className="d-flex flex-wrap gap-3 small text-body-secondary pt-1">
+                <span><i className="bi bi-shield-check text-primary me-1" /> 100% Free</span>
+                <span><i className="bi bi-lightning text-primary me-1" /> Instant Results</span>
+                <span><i className="bi bi-lock text-primary me-1" /> Privacy Focused</span>
+                <span><i className="bi bi-phone text-primary me-1" /> Mobile Friendly</span>
               </div>
             </div>
 
-            <div className="col-lg-5">
-              <div className="surface-card p-4">
-                <div className="d-flex justify-content-between align-items-center mb-3">
-                  <span className="fw-semibold">Quick Formula Reference</span>
-                  <span className="badge text-bg-light border">Cheat Sheet</span>
+            <div className="col-lg-5 text-center">
+              <img
+                src="/images/hero-calculator.png"
+                alt="Percentora 3D Calculator Illustration"
+                className="img-fluid rounded-4"
+                style={{ maxHeight: '350px', objectFit: 'contain' }}
+              />
+            </div>
+          </div>
+
+          <div className="row g-3 mt-4">
+            {topQuickTools.map((tool) => (
+              <div className="col-sm-6 col-lg-3" key={tool.slug}>
+                <Link href={`/tools/${tool.slug}`} className="text-decoration-none text-reset">
+                  <div className="surface-card tool-card h-100 p-3 p-md-4 d-flex flex-column justify-content-between">
+                    <div>
+                      <div className="mb-3">
+                        <img
+                          src={tool.image}
+                          alt={tool.name}
+                          width={46}
+                          height={46}
+                          className="rounded-3"
+                        />
+                      </div>
+                      <h2 className="h6 fw-bold mb-1">{tool.name}</h2>
+                      <p className="small text-body-secondary mb-3">{tool.shortTagline}</p>
+                    </div>
+                    <div className="d-flex justify-content-end">
+                      <span className="quick-arrow-circle">
+                        <i className="bi bi-arrow-right text-primary" />
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="py-4 py-md-5">
+        <div className="container">
+          <div className="section-panel p-4 p-md-5 rounded-4">
+            <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+              <h2 className="h4 fw-bold mb-0">Main Percentage, Discount &amp; Ratio Calculators</h2>
+              <Link
+                href="/tools"
+                className="btn btn-light border rounded-pill px-3 py-2 small fw-semibold"
+              >
+                View All 10 Tools &rarr;
+              </Link>
+            </div>
+
+            <div className="row g-3 g-md-4 mb-4">
+              {mainFeaturedTools.map((tool) => (
+                <div className="col-md-4" key={tool.slug}>
+                  <Link href={`/tools/${tool.slug}`} className="text-decoration-none text-reset">
+                    <div className="surface-card tool-card h-100 p-4 d-flex flex-column">
+                      <div className="d-flex justify-content-between align-items-center mb-3">
+                        <img
+                          src={tool.image}
+                          alt={tool.name}
+                          width={42}
+                          height={42}
+                          className="rounded-3"
+                        />
+                        <span className="badge rounded-pill bg-primary bg-opacity-10 text-primary px-3 py-2">
+                          {tool.badge}
+                        </span>
+                      </div>
+                      <h3 className="h5 fw-bold mb-2">{tool.name}</h3>
+                      <p className="small text-body-secondary flex-grow-1 mb-3">{tool.description}</p>
+                      <div className="small fw-semibold text-primary">Open Calculator &rarr;</div>
+                    </div>
+                  </Link>
                 </div>
-                <div className="d-flex flex-column gap-2 small">
-                  <div className="p-3 rounded-3 bg-body-tertiary">
-                    <div className="fw-semibold text-primary">Percentage of Value</div>
-                    <code>(Percent ÷ 100) × Total</code>
+              ))}
+            </div>
+
+            <div className="pt-3 border-top">
+              <h3 className="h6 fw-bold text-uppercase text-body-secondary mb-3">
+                Ratio, Age, Birthday, Date &amp; Time Calculators
+              </h3>
+              <div className="row g-3">
+                {remainingTools.map((tool) => (
+                  <div className="col-sm-6 col-lg-3" key={tool.slug}>
+                    <Link href={`/tools/${tool.slug}`} className="text-decoration-none text-reset">
+                      <div className="surface-card tool-card h-100 p-3 d-flex align-items-start gap-3">
+                        <img
+                          src={tool.image}
+                          alt={tool.name}
+                          width={44}
+                          height={44}
+                          className="rounded-3 flex-shrink-0"
+                        />
+                        <div>
+                          <div className="fw-bold small mb-1">{tool.name}</div>
+                          <div className="text-body-secondary" style={{ fontSize: '0.78rem' }}>
+                            {tool.shortTagline}
+                          </div>
+                        </div>
+                      </div>
+                    </Link>
                   </div>
-                  <div className="p-3 rounded-3 bg-body-tertiary">
-                    <div className="fw-semibold text-primary">Percentage Change</div>
-                    <code>[(New − Old) ÷ |Old|] × 100</code>
-                  </div>
-                  <div className="p-3 rounded-3 bg-body-tertiary">
-                    <div className="fw-semibold text-primary">Sale Price After Discount</div>
-                    <code>Original × (1 − Discount%)</code>
-                  </div>
-                  <div className="p-3 rounded-3 bg-body-tertiary">
-                    <div className="fw-semibold text-primary">Cross Multiplication Ratio</div>
-                    <code>A : B = C : D  ⇒  A × D = B × C</code>
-                  </div>
-                </div>
+                ))}
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <div className="container">
-        <AdSlot slotName="Top Leaderboard Banner" />
+      <section className="py-4 py-md-5 text-center">
+        <div className="container">
+          <span className="badge rounded-pill bg-primary bg-opacity-10 text-primary px-3 py-2 mb-2 fw-semibold">
+            <i className="bi bi-lightning-charge-fill me-1" />
+            Simple. Fast. Reliable
+          </span>
+          <h2 className="display-6 fw-bold mb-1">
+            How It <span className="text-primary">Works</span>
+          </h2>
+          <p className="text-body-secondary small mb-5">
+            Get accurate results in just three easy steps.
+          </p>
 
-        {/* Featured Tools Grid with Online Images */}
-        <section id="tools-grid" className="py-5">
-          <div className="text-center mb-5">
-            <h2 className="fw-bold">Four Focused Calculators</h2>
-            <p className="text-body-secondary mx-auto" style={{ maxWidth: 620 }}>
-              No bloated menus or confusing clutter. Pick the exact calculator you need and see both the final answer and the math behind it.
-            </p>
+          <div className="row align-items-center justify-content-center g-4 mb-5">
+            <div className="col-md-3">
+              <div className="d-inline-flex align-items-center gap-3 mb-2">
+                <span className="step-num-badge">1</span>
+                <span className="step-icon-square bg-primary bg-opacity-10 text-primary">
+                  <i className="bi bi-search fs-4" />
+                </span>
+              </div>
+              <h3 className="h6 fw-bold mb-1">Choose a Calculator</h3>
+              <p className="small text-body-secondary mb-0">Select the tool you need.</p>
+            </div>
+
+            <div className="col-md-1 d-none d-md-block text-primary fs-4">&rarr;</div>
+
+            <div className="col-md-3">
+              <div className="d-inline-flex align-items-center gap-3 mb-2">
+                <span className="step-num-badge">2</span>
+                <span className="step-icon-square bg-primary bg-opacity-10 text-primary">
+                  <i className="bi bi-calculator fs-4" />
+                </span>
+              </div>
+              <h3 className="h6 fw-bold mb-1">Enter Your Details</h3>
+              <p className="small text-body-secondary mb-0">Add the required values.</p>
+            </div>
+
+            <div className="col-md-1 d-none d-md-block text-primary fs-4">&rarr;</div>
+
+            <div className="col-md-3">
+              <div className="d-inline-flex align-items-center gap-3 mb-2">
+                <span className="step-num-badge">3</span>
+                <span className="step-icon-square bg-success bg-opacity-10 text-success">
+                  <i className="bi bi-check-circle-fill fs-4" />
+                </span>
+              </div>
+              <h3 className="h6 fw-bold mb-1">Get Your Result</h3>
+              <p className="small text-body-secondary mb-0">View accurate results instantly.</p>
+            </div>
           </div>
 
-          <div className="row g-4">
-            {TOOLS_LIST.map((tool) => {
-              const toolImg = TOOL_IMAGES[tool.slug] || {
-                url: 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=900&q=80',
-                alt: tool.name,
-              };
-
-              return (
-                <div className="col-md-6" key={tool.slug}>
-                  <Link href={`/tools/${tool.slug}`} className="text-decoration-none text-body">
-                    <div className="surface-card tool-card overflow-hidden h-100 d-flex flex-column justify-content-between">
-                      <div>
-                        <div className="position-relative">
-                          <img
-                            src={toolImg.url}
-                            alt={toolImg.alt}
-                            loading="lazy"
-                            className="w-100"
-                            style={{ height: 190, objectFit: 'cover' }}
-                          />
-                          <span className="badge rounded-pill text-bg-light border position-absolute top-0 end-0 m-3 shadow-sm">
-                            {tool.badge}
-                          </span>
-                        </div>
-
-                        <div className="p-4 pb-3">
-                          <div className="d-flex align-items-center gap-3 mb-2">
-                            <div className="icon-badge flex-shrink-0">
-                              <i className={`bi ${tool.icon}`} />
-                            </div>
-                            <h3 className="h5 fw-bold mb-0">{tool.name}</h3>
-                          </div>
-                          <p className="text-body-secondary small mb-0">{tool.description}</p>
-                        </div>
-                      </div>
-
-                      <div className="d-flex justify-content-between align-items-center px-4 py-3 border-top small">
-                        <code className="text-primary">{tool.formulaPreview}</code>
-                        <span className="fw-semibold text-primary">
-                          Launch Tool <i className="bi bi-arrow-right ms-1" />
-                        </span>
-                      </div>
-                    </div>
+          <div className="row g-3 g-md-4 text-start align-items-stretch">
+            <div className="col-lg-4">
+              <div className="usecase-blue-card h-100 p-4 rounded-4 d-flex flex-column justify-content-between">
+                <div>
+                  <h3 className="h5 fw-bold mb-2">
+                    <i className="bi bi-graph-up-arrow text-primary me-2" />
+                    Popular Use Cases
+                  </h3>
+                  <p className="small text-body-secondary mb-4">
+                    From academics to business, our calculators help you solve real-world problems.
+                  </p>
+                </div>
+                <div>
+                  <Link href="/tools" className="btn btn-dark rounded-pill px-4 py-2 small fw-semibold">
+                    Explore All Use Cases &rarr;
                   </Link>
                 </div>
-              );
-            })}
-          </div>
-        </section>
+              </div>
+            </div>
 
-        {/* How It Works */}
-        <section className="py-5 border-top">
-          <div className="text-center mb-5">
-            <h2 className="fw-bold">How Percentora Works</h2>
-            <p className="text-body-secondary">Designed for speed, verification, and learning.</p>
-          </div>
-          <div className="row g-4">
-            <div className="col-md-4">
-              <div className="surface-card p-4 h-100">
-                <div className="fw-bold text-primary fs-4 mb-2">01. Enter Your Numbers</div>
-                <p className="text-body-secondary small mb-0">
-                  Type your values into clean, validated inputs. Instant browser computation updates results immediately as you type.
-                </p>
-              </div>
-            </div>
-            <div className="col-md-4">
-              <div className="surface-card p-4 h-100">
-                <div className="fw-bold text-primary fs-4 mb-2">02. Inspect the Formula</div>
-                <p className="text-body-secondary small mb-0">
-                  Every result displays the exact algebraic formula and clear arithmetic so you can double check every figure.
-                </p>
-              </div>
-            </div>
-            <div className="col-md-4">
-              <div className="surface-card p-4 h-100">
-                <div className="fw-bold text-primary fs-4 mb-2">03. Copy or Reset in One Click</div>
-                <p className="text-body-secondary small mb-0">
-                  Copy formatted answers directly to your clipboard for invoices, spreadsheets, homework, or retail comparisons.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
+            <div className="col-lg-4">
+              <div className="d-flex flex-column gap-2 h-100 justify-content-between">
+                <div className="surface-card p-3 d-flex align-items-center gap-3">
+                  <span className="icon-badge"><i className="bi bi-mortarboard-fill" /></span>
+                  <div>
+                    <div className="fw-bold small">Students</div>
+                    <div className="text-body-secondary" style={{ fontSize: '0.8rem' }}>
+                      Solve homework problems.
+                    </div>
+                  </div>
+                </div>
 
-        {/* Educational Guides with Online Images */}
-        <section className="py-5 border-top">
-          <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
-            <div>
-              <h2 className="fw-bold mb-1">Practical Math & Savings Guides</h2>
-              <p className="text-body-secondary mb-0">Short articles that demystify everyday percentages and discounts.</p>
+                <div className="surface-card p-3 d-flex align-items-center gap-3">
+                  <span className="icon-badge"><i className="bi bi-briefcase-fill" /></span>
+                  <div>
+                    <div className="fw-bold small">Professionals</div>
+                    <div className="text-body-secondary" style={{ fontSize: '0.8rem' }}>
+                      Make better decisions.
+                    </div>
+                  </div>
+                </div>
+
+                <div className="surface-card p-3 d-flex align-items-center gap-3">
+                  <span className="icon-badge"><i className="bi bi-house-door-fill" /></span>
+                  <div>
+                    <div className="fw-bold small">Everyday Life</div>
+                    <div className="text-body-secondary" style={{ fontSize: '0.8rem' }}>
+                      Plan, calculate, and save.
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
-            <Link href="/blog" className="btn btn-outline-primary btn-sm">
-              View All Articles
+
+            <div className="col-lg-4">
+              <div className="h-100 rounded-4 overflow-hidden shadow-sm">
+                <img
+                  src="/images/usecase-desk.png"
+                  alt="Percentora workspace with laptop and branded mug"
+                  className="w-100 h-100"
+                  style={{ objectFit: 'cover', minHeight: '210px' }}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-4 py-md-5">
+        <div className="container">
+          <div className="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4 gap-2">
+            <div className="text-center text-md-start mx-auto mx-md-0">
+              <span className="badge rounded-pill bg-primary bg-opacity-10 text-primary px-3 py-2 mb-2 fw-semibold">
+                <i className="bi bi-lightning-charge-fill me-1" />
+                Learn &amp; Explore
+              </span>
+              <h2 className="display-6 fw-bold mb-1">
+                Latest <span className="text-primary">Articles</span>
+              </h2>
+              <p className="text-body-secondary small mb-0">
+                Helpful guides, tips and insights to make calculations even easier.
+              </p>
+            </div>
+            <Link href="/blog" className="btn btn-light border rounded-pill px-4 py-2 small fw-semibold">
+              View All Articles &rarr;
             </Link>
           </div>
 
-          <div className="row g-4">
-            {BLOG_POSTS.slice(0, 3).map((post, idx) => {
-              const coverUrl =
-                (post as { imageUrl?: string }).imageUrl ||
-                FALLBACK_BLOG_IMAGES[idx % FALLBACK_BLOG_IMAGES.length];
-
-              return (
-                <div className="col-md-4" key={post.slug}>
-                  <article className="surface-card overflow-hidden h-100 d-flex flex-column justify-content-between">
-                    <div>
-                      <Link href={`/blog/${post.slug}`} className="d-block overflow-hidden">
-                        <img
-                          src={coverUrl}
-                          alt={post.title}
-                          loading="lazy"
-                          className="w-100"
-                          style={{ height: 185, objectFit: 'cover' }}
-                        />
+          <div className="row g-3 g-md-4">
+            {BLOG_POSTS.slice(0, 3).map((post) => (
+              <div className="col-md-4" key={post.slug}>
+                <article className="surface-card tool-card h-100 overflow-hidden d-flex flex-column">
+                  <div className="position-relative">
+                    <img
+                      src={post.imageUrl}
+                      alt={post.title}
+                      className="w-100"
+                      style={{ height: '185px', objectFit: 'cover' }}
+                    />
+                    <span className="badge rounded-pill bg-primary position-absolute top-0 start-0 m-3 px-3 py-2">
+                      {post.category}
+                    </span>
+                  </div>
+                  <div className="p-4 d-flex flex-column flex-grow-1">
+                    <h3 className="h6 fw-bold mb-2">
+                      <Link href={`/blog/${post.slug}`} className="text-decoration-none text-reset">
+                        {post.title}
                       </Link>
-                      <div className="p-4 pb-2">
-                        <div className="d-flex justify-content-between small text-body-secondary mb-2">
-                          <span>{post.category}</span>
-                          <span>{post.readingTime}</span>
-                        </div>
-                        <h3 className="h6 fw-bold mb-2">
-                          <Link href={`/blog/${post.slug}`} className="text-decoration-none text-body">
-                            {post.title}
-                          </Link>
-                        </h3>
-                        <p className="text-body-secondary small mb-0">{post.excerpt}</p>
+                    </h3>
+                    <p className="small text-body-secondary flex-grow-1 mb-3">{post.excerpt}</p>
+                    <div className="d-flex justify-content-between align-items-center pt-2 border-top small text-body-secondary">
+                      <div className="d-flex gap-3">
+                        <span><i className="bi bi-clock me-1" />{post.readingTime}</span>
+                        <span><i className="bi bi-calendar3 me-1" />{post.publishedAt}</span>
                       </div>
-                    </div>
-                    <div className="px-4 pb-4 pt-2">
-                      <Link href={`/blog/${post.slug}`} className="small fw-semibold text-primary text-decoration-none">
-                        Read Guide →
+                      <Link href={`/blog/${post.slug}`} className="quick-arrow-circle" aria-label="Read article">
+                        <i className="bi bi-arrow-right text-primary" />
                       </Link>
                     </div>
-                  </article>
-                </div>
-              );
-            })}
+                  </div>
+                </article>
+              </div>
+            ))}
           </div>
-        </section>
-
-        {/* Newsletter */}
-        <section className="py-5">
-          <div className="surface-card p-4 p-md-5 text-center">
-            <h2 className="h4 fw-bold mb-2">Get Practical Math & Smart Shopping Tips</h2>
-            <p className="text-body-secondary small mb-4">
-              Occasional short guides on financial percentages, discount traps, and quick mental math. Zero spam.
-            </p>
-            <NewsletterForm />
-          </div>
-        </section>
-      </div>
-    </>
+        </div>
+      </section>
+    </div>
   );
 }

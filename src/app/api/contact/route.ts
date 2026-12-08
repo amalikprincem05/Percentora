@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { connectDB } from '@/lib/mongodb';
 import { ContactMessage } from '@/models/ContactMessage';
 import { checkRateLimit } from '@/lib/rateLimit';
+import { sendContactEmails } from '@/lib/mailer';
 
 const ContactSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters').max(100),
@@ -42,8 +43,22 @@ export async function POST(req: NextRequest) {
       ipHash: ip,
     });
 
+    try {
+      await sendContactEmails({
+        name: parsed.data.name,
+        email: parsed.data.email,
+        subject: parsed.data.subject,
+        message: parsed.data.message,
+      });
+    } catch (mailErr) {
+      console.error('Contact email dispatch error:', mailErr);
+    }
+
     return NextResponse.json(
-      { success: true, message: 'Your message has been received. Thank you for contacting Percentora!' },
+      {
+        success: true,
+        message: 'Thank you! Your message has been sent to our team and a confirmation email has been sent to your inbox.',
+      },
       { status: 201 }
     );
   } catch (err) {

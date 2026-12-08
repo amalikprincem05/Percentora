@@ -1,29 +1,32 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from 'next';
 import { TOOLS_LIST } from '@/lib/toolsData';
 import { BLOG_POSTS } from '@/lib/blogData';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://percentora.com';
+  const now = new Date();
 
   const staticRoutes = [
     '',
+    '/tools',
     '/blog',
-    '/contact',
     '/about',
+    '/contact',
     '/faq',
     '/privacy-policy',
     '/terms-and-conditions',
     '/disclaimer',
+    '/affiliate-disclosure',
   ].map((route) => ({
     url: `${baseUrl}${route}`,
-    lastModified: new Date(),
+    lastModified: now,
     changeFrequency: 'weekly' as const,
-    priority: route === '' ? 1.0 : 0.7,
+    priority: route === '' ? 1 : 0.8,
   }));
 
   const toolRoutes = TOOLS_LIST.map((tool) => ({
     url: `${baseUrl}/tools/${tool.slug}`,
-    lastModified: new Date(),
+    lastModified: now,
     changeFrequency: 'weekly' as const,
     priority: 0.9,
   }));
@@ -32,7 +35,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: `${baseUrl}/blog/${post.slug}`,
     lastModified: new Date(post.publishedAt),
     changeFrequency: 'monthly' as const,
-    priority: 0.75,
+    priority: 0.7,
   }));
 
   return [...staticRoutes, ...toolRoutes, ...blogRoutes];

@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   description:
     'Instant, accurate online calculators for percentages, percentage increase & decrease, shopping discounts, and ratios with clear formulas and practical examples.',
   icons: {
-    icon: '/favicon.svg',
+    icon: '/favicon.png',
   },
   alternates: {
     canonical: '/',
